@@ -44,7 +44,7 @@ def count_distribution(class_name, model_path, return_percent=False):
             outputs = model(**inputs, return_dict=True)
             for layer_id, gate_logit in enumerate(outputs.router_logits):
                 routing_weights = F.softmax(gate_logit, dim=-1, dtype=torch.float)
-                selected_experts = torch.argsort(routing_weights, dim=-1)[..., :2]
+                selected_experts = torch.topk(routing_weights, 2, dim=-1).indices
                 for expert_id in range(8):
                     count_expert = torch.sum(
                         torch.eq(selected_experts, expert_id)
